@@ -21,7 +21,13 @@ import importlib
 
 import pytest
 
-from lm_eval.tasks.ruler.common_utils import get_tokenizer, resolve_tokenizer_name
+from lm_eval.tasks.ruler.common_utils import (
+    get_tokenizer,
+    process_results_part,
+    resolve_tokenizer_name,
+    string_match_all,
+    string_match_part,
+)
 from lm_eval.tasks.ruler.qa_utils import generate_samples
 
 
@@ -249,3 +255,38 @@ class TestBuildersWithoutATokenizer:
         # niah_utils' `get_tokenizer(**kwargs)` and raise TypeError there.
         with pytest.raises(AssertionError, match="No tokenizer or pretrained"):
             builder(stop=["\n", "###"], extra={"a": 1})
+
+
+class TestStringMatch:
+    """Scoring used by the RULER tasks, checked against NVIDIA/RULER's
+    constants.py. Each call gets one prediction per document.
+    """
+
+    GOLD = ("Denver Broncos", "Denver Broncos", "Broncos")
+
+    def test_part_scores_one_when_any_gold_answer_matches(self):
+        assert string_match_part(["Broncos"], [list(self.GOLD)]) == pytest.approx(1.0)
+
+    def test_part_scores_zero_when_no_gold_answer_matches(self):
+        assert string_match_part(["Panthers"], [list(self.GOLD)]) == 0.0
+
+    def test_part_averages_over_predictions(self):
+        preds = ["Broncos", "Panthers"]
+        refs = [list(self.GOLD), list(self.GOLD)]
+        assert string_match_part(preds, refs) == pytest.approx(0.5)
+
+    def test_part_is_case_insensitive(self):
+        assert string_match_part(["the DENVER broncos"], [list(self.GOLD)]) == 1.0
+
+    def test_all_gives_share_of_gold_answers_found(self):
+        assert string_match_all(["Broncos"], [list(self.GOLD)]) == pytest.approx(1 / 3)
+        assert string_match_all(["Denver Broncos"], [list(self.GOLD)]) == 1.0
+
+    def test_part_and_all_differ_for_partial_matches(self):
+        assert string_match_part(["Broncos"], [list(self.GOLD)]) != string_match_all(
+            ["Broncos"], [list(self.GOLD)]
+        )
+
+    def test_process_results_part_reports_at_the_doc_length(self):
+        doc = {"max_length": 4096, "outputs": list(self.GOLD)}
+        assert process_results_part(doc, ["  Broncos\n"])["4096"] == pytest.approx(1.0)

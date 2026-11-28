@@ -91,8 +91,15 @@ def string_match_all(preds: list[str], refs: list[list[str]]) -> float:
 
 
 def string_match_part(preds: list[str], refs: list[list[str]]) -> float:
-    score = max(
-        sum(1.0 if r.lower() in pred.lower() else 0.0 for r in ref) / len(ref)
+    """1.0 for each prediction that contains any of its gold answers, averaged.
+
+    Matches RULER's ``string_match_part`` (NVIDIA/RULER, scripts/eval/synthetic/
+    constants.py): ``max`` over the gold answers inside, ``sum`` over the
+    predictions outside. ``string_match_all`` instead gives the share of gold
+    answers found.
+    """
+    score = sum(
+        max(1.0 if r.lower() in pred.lower() else 0.0 for r in ref)
         for pred, ref in zip(preds, refs, strict=False)
     ) / len(preds)
     return score
