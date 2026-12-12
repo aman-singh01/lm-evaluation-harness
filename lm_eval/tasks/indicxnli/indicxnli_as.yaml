@@ -1,0 +1,21 @@
+task: indicxnli_as
+dataset_path: Divyanshu/indicxnli
+dataset_kwargs:
+  revision: refs/convert/parquet
+  data_files:
+    train: as/train/0000.parquet
+    validation: as/validation/0000.parquet
+    test: as/test/0000.parquet
+output_type: multiple_choice
+training_split: train
+validation_split: validation
+test_split: test
+doc_to_text: ''
+doc_to_target: label
+doc_to_choice: '{{[premise+", শুদ্ধ নে? হয়, "+hypothesis,premise+", শুদ্ধ নে? গতিকে, "+hypothesis,premise+", শুদ্ধ নে? নহয়, "+hypothesis]}}'
+metric_list:
+  - metric: acc
+    aggregation: mean
+    higher_is_better: true
+metadata:
+  version: 1.0

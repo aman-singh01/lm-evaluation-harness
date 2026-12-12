@@ -1,4 +1,4 @@
-# IndicXNLI (Gujarati)
+# IndicXNLI
 
 ### Paper
 
@@ -8,9 +8,10 @@ Abstract: https://arxiv.org/abs/2204.08776
 
 INDICXNLI extends the XNLI natural language inference benchmark to eleven major
 Indic languages via machine translation, verified against the original English
-XNLI dataset. This task adds evaluation for **Gujarati**, which is not covered
+XNLI dataset. This adds evaluation for Assamese, Bengali, Gujarati, Hindi, Kannada,
+Malayalam, Marathi, Odia, Punjabi, Tamil and Telugu. Most of these are not covered
 by the original `xnli` task group in this repository (`facebook/xnli` does not
-include Gujarati).
+include them).
 
 Homepage: https://huggingface.co/datasets/Divyanshu/indicxnli
 
@@ -30,7 +31,7 @@ Homepage: https://huggingface.co/datasets/Divyanshu/indicxnli
 
 #### Tasks
 
-* `indicxnli_gu`: Gujarati natural language inference (entailment/neutral/contradiction), scored via loglikelihood over the three label continuations, following the same format as the existing `xnli` task family.
+* `indicxnli_{as,bn,gu,hi,kn,ml,mr,or,pa,ta,te}`: natural language inference for each language (entailment/neutral/contradiction), scored via loglikelihood over the three label continuations, following the same format as the existing `xnli` task family.
 
 ### Checklist
 
